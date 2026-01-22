@@ -1,19 +1,21 @@
-FROM python:3.9
+FROM python:3.9-slim
 
-EXPOSE 8080
-USER root
-
-ENV INSTANA_SERVICE_NAME=payment
+ENV INSTANA_SERVICE_NAME=payment \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
 
 WORKDIR /app
 
-COPY requirements.txt /app/
+COPY requirements.txt .
 
-RUN pip install -r requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
 
-COPY *.py /app/
-COPY payment.ini /app/
+COPY *.py .
+COPY payment.ini .
 
-#CMD ["python", "payment.py"]
+EXPOSE 8080
+
+RUN useradd -m appuser
+USER appuser
+
 CMD ["uwsgi", "--ini", "payment.ini"]
-
